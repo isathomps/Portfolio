@@ -419,7 +419,6 @@
   :root{--sv:#8C97A3;} /* Silver Line, for About */
 
   /* Computers: the stops sit in the top bar, on the right, with a faint train riding along them */
-  #topTrain{display:none;}
   @media(min-width:901px){
     :root{--bar:0px;}
     #strip{top:0;bottom:auto;left:auto;z-index:11;right:max(32px,calc((100vw - var(--container))/2));width:min(760px,100vw - 280px);height:64px;background:none;border:0;padding:0;}
@@ -430,9 +429,6 @@
     #world{padding-bottom:0;}
   }
   @media(min-width:901px) and (max-width:1040px){#strip a{font-size:.75rem;letter-spacing:-.01em;}}
-  @media(min-width:901px) and (prefers-reduced-motion:no-preference){
-    #topTrain{display:block;position:absolute;z-index:1;left:0;top:16px;width:30px;height:12px;margin-left:-15px;box-sizing:border-box;border:1.5px solid #6B7280;border-radius:4px;background:repeating-linear-gradient(90deg,#8C97A3 0 4px,transparent 4px 7px) 4px 50%/18px 4px no-repeat #fff;opacity:.55;pointer-events:none;will-change:transform;}
-  }
   /* Phones: all five skills showing, three shorter ones above two longer ones */
   @media(max-width:900px){
     .panel .skills-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;overflow:visible;padding-bottom:0;}
@@ -481,6 +477,17 @@
     .bar-away body>nav,.bar-away #strip{transform:translateY(calc(-100% - 8px - env(safe-area-inset-top,0px)));}
   }
   @media(max-width:900px) and (prefers-reduced-motion:reduce){body>nav,#strip{transition:none;}}
+
+  /* A simpler train: slim solid cars with a thin stripe in the line's color */
+  #train b,#train b:last-child{width:18px;height:44px;margin:-22px 0 0 -9px;border:2px solid #fff;border-radius:6px;background:var(--navy);}
+  #train b:last-child{border-radius:6px 6px 9px 9px;}
+  #train b::before{display:none;}
+  #train b::after{left:50%;width:3px;margin-left:-1.5px;top:8px;bottom:8px;border-radius:2px;}
+  @media(max-width:900px){
+    #train b,#train b:last-child{width:13px;height:30px;margin:-15px 0 0 -6.5px;border-width:1.5px;border-radius:4px;}
+    #train b:last-child{border-radius:4px 4px 6.5px 6.5px;}
+    #train b::after{left:50%;width:2px;margin-left:-1px;top:6px;bottom:6px;}
+  }
 </style>
 </head>
 <body>
@@ -627,7 +634,7 @@
 
 <section id="about" class="about panel board" data-c="sv" data-stop="about" data-dir="-1" data-transfer style="--c:var(--sv)">
   <div class="wrap">
-    <h2>Meet Isabel!</h2>
+    <h2>Meet Isabel</h2>
 
     <div class="about-grid">
     <div class="about-text">
@@ -640,7 +647,7 @@
       <div class="block">
         <h4>Education</h4>
         <ul class="exp-list">
-          <li><span class="role">Honors Bachelor of Arts (HBA) in Human Geography</span> <span class="org">Focus in Planning · Minors in Spanish and GIS</span> <span class="city">University of Toronto, Toronto, ON</span> <span class="date">June 2026</span></li>
+          <li><span class="role">Honours Bachelor of Arts (HBA) in Human Geography</span> <span class="org">Focus in Planning · Minors in Spanish and GIS</span> <span class="city">University of Toronto, Toronto, ON</span> <span class="date">June 2026</span></li>
         </ul>
       </div>
       <div class="block">
@@ -689,7 +696,7 @@
 <section id="contact" class="contact panel" data-c="gr" data-stop="contact" data-dir="-1" style="--c:var(--gr)">
 <div class="wrap">
     <div class="contact-content">
-      <h2>Next Stop</h2>
+      <h2>Contact</h2>
       <div class="contact-links">
         <a href="mailto:isabel.thompson@alumni.utoronto.ca">Email</a>
         <a href="https://www.linkedin.com/in/isabelthomps/" target="_blank" rel="noopener">LinkedIn</a>
@@ -702,7 +709,7 @@
 </section>
 </div>
 </div></main>
-<div id="strip"><i id="topTrain" aria-hidden="true"></i><ol><li><a href="#value" style="--c:var(--rd)"><span class="lg">What I bring</span><span class="sm">Intro</span></a></li><li><a href="#projects" style="--c:var(--or)"><span class="lg">Projects</span><span class="sm">Projects</span></a></li><li><a href="#essays" style="--c:var(--bl)"><span class="lg">Urban Essays</span><span class="sm">Urban Essays</span></a></li><li><a href="#journal" style="--c:var(--yl)"><span class="lg">Landmarks Journal</span><span class="sm">Journal</span></a></li><li><a href="#about" style="--c:var(--sv)"><span class="lg">Meet Isabel</span><span class="sm">About</span></a></li><li><a href="#contact" style="--c:var(--gr)"><span class="lg">Contact</span><span class="sm">Contact</span></a></li></ol></div>
+<div id="strip"><ol><li><a href="#value" style="--c:var(--rd)"><span class="lg">What I bring</span><span class="sm">Intro</span></a></li><li><a href="#projects" style="--c:var(--or)"><span class="lg">Projects</span><span class="sm">Projects</span></a></li><li><a href="#essays" style="--c:var(--bl)"><span class="lg">Urban Essays</span><span class="sm">Urban Essays</span></a></li><li><a href="#journal" style="--c:var(--yl)"><span class="lg">Landmarks Journal</span><span class="sm">Journal</span></a></li><li><a href="#about" style="--c:var(--sv)"><span class="lg">Meet Isabel</span><span class="sm">About</span></a></li><li><a href="#contact" style="--c:var(--gr)"><span class="lg">Contact</span><span class="sm">Contact</span></a></li></ol></div>
 
 
 
@@ -780,12 +787,12 @@
   var ride=$('ride'), world=$('world'), bg=$('bg'), train=$('train'), cars=[].slice.call(train.children).reverse(); // cars[0] leads
   var panels=[].slice.call(document.querySelectorAll('.panel')), links=[].slice.call(document.querySelectorAll('#strip a')), end=$('contact'), now='', tick=0;
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var SWAY, SPAN, TX, CAR, moves=[], top0=0, endY=0, topTrain=$('topTrain'), legs=[];   // SWAY: how far the map slides between sections
+  var SWAY, SPAN, TX, CAR, moves=[], top0=0, endY=0;   // SWAY: how far the map slides between sections
   function W(y){var s=0;for(var i=0;i<moves.length;i++){var t=(y-moves[i].y)/SPAN+.5;t=t<0?0:t>1?1:t;s+=moves[i].d*t*t*(3-2*t);}return s;}
 
   function layout(){
     var vw=ride.clientWidth, small=vw<901, r0=ride.getBoundingClientRect(), tops=[], lw;
-    SWAY=still?0:small?5:28; SPAN=small?220:300; CAR=small?39:58; TX=small?17:62; top0=r0.top+scrollY;
+    SWAY=still?0:small?5:28; SPAN=small?220:300; CAR=small?33:48; TX=small?17:62; top0=r0.top+scrollY;
     panels.forEach(function(p){var r=p.getBoundingClientRect();tops.push({t:r.top-r0.top,b:r.bottom-r0.top,c:p.dataset.c});});
     moves=[]; for(var i=0;i<tops.length-1;i++)moves.push({y:(tops[i].b+tops[i+1].t)/2,d:SWAY*(i%2?-1:1)});
     endY=tops[tops.length-1].b-30;
@@ -802,9 +809,6 @@
     out+=seg(from,endY,tops[tops.length-1].c);
     tops.forEach(function(t,i){var y=i===tops.length-1?endY:t.t+(small?40:60);marks+=stop(TX+W(y),y);});
     bg.innerHTML=out+marks;
-    /* where the little train on the top bar should be at each point down the page */
-    var max=root.scrollHeight-innerHeight, sx=$('strip').getBoundingClientRect().left;
-    legs=links.map(function(l,n){var r=l.getBoundingClientRect(),p=$(l.hash.slice(1)).getBoundingClientRect();return {x:r.left+r.width/2-sx,y:n===links.length-1?max:Math.min(max,p.top+scrollY-92)};});
     update();
   }
 
@@ -819,11 +823,6 @@
       var k=(W(q+4)-W(q-4))/8;
       c.style.transform='translate3d('+(TX+W(q)-here).toFixed(2)+'px,'+(q-doc).toFixed(2)+'px,0) rotate('+(-Math.atan(k)).toFixed(4)+'rad)';
     });
-    if(legs.length&&!still){
-      var n=0; while(n<legs.length-1&&scrollY>=legs[n+1].y)n++;
-      var u=legs[n], v=legs[n+1], f=v&&v.y>u.y?Math.max(0,(scrollY-u.y)/(v.y-u.y)):0;
-      topTrain.style.transform='translate3d('+(u.x+(v?(v.x-u.x)*f:0)).toFixed(1)+'px,0,0)';
-    }
     var cur=panels[0]; panels.forEach(function(x){if(x.getBoundingClientRect().top<vh*.5)cur=x;});
     if(max-scrollY<8)cur=end;
     if(cur.id!==now){
