@@ -302,10 +302,6 @@
   #bg .st{fill:#fff;stroke:#111;}
   #stage{position:relative;z-index:1;}
   .panel{z-index:1;} /* the train passes behind the sections */
-  #train b{position:fixed;z-index:0;top:0;left:0;width:24px;height:54px;margin:-27px 0 0 -12px;border:2.5px solid #111;border-radius:6px;background:#fff;overflow:hidden;will-change:transform;pointer-events:none;}
-  #train b:last-child{border-radius:6px 6px 11px 11px;}
-  #train b::before{content:"";position:absolute;right:3px;top:6px;bottom:6px;width:8px;background:repeating-linear-gradient(#1C1F24 0 7px,transparent 7px 11px);}
-  #train b::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:3px;background:var(--tc,var(--rd));transition:background .3s;}
 
   /* stops along the bottom */
   #strip{position:fixed;z-index:9;left:0;right:0;bottom:0;background:var(--white);border-top:1px solid var(--gray-200);padding-bottom:env(safe-area-inset-bottom,0px);}
@@ -336,10 +332,6 @@
     .panel.hero .lead{margin-top:14px;}
     .panel .hero-actions{margin-top:22px;}
     .panel .project{padding:14px 14px 18px;}
-    #train b{width:26px;height:50px;margin:-25px 0 0 -13px;border-width:2.5px;border-radius:6px;}
-    #train b:last-child{border-radius:6px 6px 11px 11px;}
-    #train b::before{right:3px;top:5px;bottom:5px;width:8px;background:repeating-linear-gradient(#1C1F24 0 8px,transparent 8px 12px);}
-    #train b::after{left:2px;width:4px;}
   }
   @media(max-width:720px){
     .panel.hero h1{font-size:clamp(1.75rem,9vw,3rem);}
@@ -363,10 +355,6 @@
     .panel{scroll-margin-top:124px;}
     .panel.hero{scroll-margin-top:200px;min-height:calc(100svh - 64px - 112px);}
     footer{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px));}
-    #train b{width:17px;height:36px;margin:-18px 0 0 -8.5px;border-width:2px;border-radius:4px;}
-    #train b:last-child{border-radius:4px 4px 8px 8px;}
-    #train b::before{right:2px;top:4px;bottom:4px;width:5px;background:repeating-linear-gradient(#1C1F24 0 5px,transparent 5px 8px);}
-    #train b::after{left:2px;width:2px;}
   }
   /* center each dot over its label */
   #strip a::after{margin-left:-12px;}
@@ -478,16 +466,6 @@
   }
   @media(max-width:900px) and (prefers-reduced-motion:reduce){body>nav,#strip{transition:none;}}
 
-  /* A simpler train: slim solid cars with a thin stripe in the line's color */
-  #train b,#train b:last-child{width:18px;height:44px;margin:-22px 0 0 -9px;border:2px solid #fff;border-radius:6px;background:var(--navy);}
-  #train b:last-child{border-radius:6px 6px 9px 9px;}
-  #train b::before{display:none;}
-  #train b::after{left:50%;width:3px;margin-left:-1.5px;top:8px;bottom:8px;border-radius:2px;}
-  @media(max-width:900px){
-    #train b,#train b:last-child{width:13px;height:30px;margin:-15px 0 0 -6.5px;border-width:1.5px;border-radius:4px;}
-    #train b:last-child{border-radius:4px 4px 6.5px 6.5px;}
-    #train b::after{left:50%;width:2px;margin-left:-1px;top:6px;bottom:6px;}
-  }
 </style>
 </head>
 <body>
@@ -499,8 +477,6 @@
 </nav>
 
 <main id="ride"><div id="bgwrap" aria-hidden="true"><svg id="bg"></svg></div><div id="stage"><div id="world">
-<div id="train" aria-hidden="true"><b></b><b></b><b></b></div>
-
 <header class="hero panel" id="hero" data-c="rd" data-stop="hero" data-dir="1" style="--c:var(--rd)">
   <div class="wrap hero-layout">
     <div class="hero-head">
@@ -781,10 +757,10 @@
 </dialog>
 <script>
 /* ============ THE LINE ============
-   The content scrolls straight down. The line behind it slides gently so the train stays on its track. */
+   The content scrolls straight down. The line behind it slides gently as you go. */
 (function(){
   var root=document.documentElement, $=function(i){return document.getElementById(i);};
-  var ride=$('ride'), world=$('world'), bg=$('bg'), train=$('train'), cars=[].slice.call(train.children).reverse(); // cars[0] leads
+  var ride=$('ride'), world=$('world'), bg=$('bg');
   var panels=[].slice.call(document.querySelectorAll('.panel')), links=[].slice.call(document.querySelectorAll('#strip a')), end=$('contact'), now='', tick=0;
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var SWAY, SPAN, TX, CAR, moves=[], top0=0, endY=0;   // SWAY: how far the map slides between sections
@@ -817,16 +793,10 @@
     var vh=innerHeight, max=root.scrollHeight-vh, p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
     var first=(ride.clientWidth<901?$('strip').offsetTop+$('strip').offsetHeight+12:84)+CAR*2.5, last=Math.max(first,top0+endY-max), y=first+(last-first)*p, doc=scrollY-top0, here=W(doc+y);
     bg.style.transform='translate3d('+(-here).toFixed(2)+'px,0,0)';
-    var q=doc+y;
-    cars.forEach(function(c,j){
-      if(j){var s=(W(q+1)-W(q-1))/2;q-=CAR/Math.sqrt(1+s*s);}
-      var k=(W(q+4)-W(q-4))/8;
-      c.style.transform='translate3d('+(TX+W(q)-here).toFixed(2)+'px,'+(q-doc).toFixed(2)+'px,0) rotate('+(-Math.atan(k)).toFixed(4)+'rad)';
-    });
     var cur=panels[0]; panels.forEach(function(x){if(x.getBoundingClientRect().top<vh*.5)cur=x;});
     if(max-scrollY<8)cur=end;
     if(cur.id!==now){
-      now=cur.id; train.style.setProperty('--tc','var(--'+cur.dataset.c+')');
+      now=cur.id;
       links.forEach(function(l){if(l.hash==='#'+now)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current');});
     }
   }
