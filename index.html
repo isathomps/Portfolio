@@ -510,7 +510,7 @@
     }
     function openMap(){
       var fig = slides[i], img = fig.querySelector('img');
-      var src = img.currentSrc || img.src;
+      var src = fig.getAttribute('data-full') || img.currentSrc || img.src;   // open the original full map
       if(src.indexOf('data:') === 0){
         var parts = src.split(','), mime = parts[0].match(/:(.*?);/)[1], bin = atob(parts[1]);
         var bytes = new Uint8Array(bin.length);
