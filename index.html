@@ -89,9 +89,9 @@
   /* Map grid — faded, gapless, square tiles */
   /* Map carousel: one map at a time, auto-advances, click opens the full map */
   .map-carousel{position:relative;width:100%;}
-  .map-frame{position:relative;aspect-ratio:4/3;background:var(--white);border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;cursor:zoom-in;}
+  .map-frame{position:relative;aspect-ratio:4/5;background:var(--white);border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;cursor:zoom-in;}
   .map-frame:focus-visible{outline:2px solid var(--bright);outline-offset:2px;}
-  .map-slide{position:absolute;inset:0;margin:0;padding:16px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;}
+  .map-slide{position:absolute;inset:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;}
   .map-slide.active{opacity:1;visibility:visible;}
   .map-slide img{width:100%;height:100%;object-fit:contain;display:block;}
   .map-nav{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:2;}
@@ -202,7 +202,7 @@
     .hero{padding:48px 0 56px;}
     .hero h1{font-size:clamp(2rem,10.5vw,3rem);}
     .nav-toggle{display:flex;}
-    .map-slide{padding:8px;}
+    .map-slide{padding:0;}
     .bring-list{grid-template-columns:1fr;gap:30px;}
     .map-btn{opacity:1;}
     .navlinks{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--white);border-bottom:1px solid var(--gray-200);box-shadow:0 12px 20px rgba(10,37,64,.08);}
@@ -245,16 +245,16 @@
     </div>
     <div class="map-carousel" id="mapCarousel" aria-label="Map portfolio">
       <div class="map-frame" role="link" tabindex="0" aria-label="Open this map full size in a new tab">
-        <figure class="map-slide active" data-full="Maps/chicago-bivariate-flood-svi.jpg"><img src="Maps/chicago-bivariate-flood-svi.jpg" alt="Bivariate analysis of flood-related 311 requests and social vulnerability in Chicago"></figure>
-        <figure class="map-slide" data-full="Maps/chicago-basement-flooding-hotspots.jpg"><img src="Maps/chicago-basement-flooding-hotspots.jpg" alt="Hot spot analysis of basement flooding 311 requests in Chicago"></figure>
+        <figure class="map-slide active" data-full="Maps/toronto-ols-residuals.jpg"><img src="Maps/toronto-ols-residuals.jpg" alt="OLS regression residuals of land surface temperature and NDVI in Toronto"></figure>
+        <figure class="map-slide" data-full="Maps/chicago-street-flooding-hotspots.jpg"><img src="Maps/chicago-street-flooding-hotspots.jpg" alt="Hot spot analysis of street flooding 311 requests in Chicago"></figure>
+        <figure class="map-slide" data-full="Maps/chicago-sewer-cleaning-hotspots.jpg"><img loading="lazy" src="Maps/chicago-sewer-cleaning-hotspots.jpg" alt="Hot spot analysis of sewer cleaning 311 requests in Chicago"></figure>
+        <figure class="map-slide" data-full="Maps/chicago-basement-flooding-hotspots.jpg"><img loading="lazy" src="Maps/chicago-basement-flooding-hotspots.jpg" alt="Hot spot analysis of basement flooding 311 requests in Chicago"></figure>
+        <figure class="map-slide" data-full="Maps/chicago-bivariate-flood-svi.jpg"><img loading="lazy" src="Maps/chicago-bivariate-flood-svi.jpg" alt="Bivariate analysis of flood-related 311 requests and social vulnerability in Chicago"></figure>
         <figure class="map-slide" data-full="Maps/chicago-flood-311-distribution.jpg"><img loading="lazy" src="Maps/chicago-flood-311-distribution.jpg" alt="Flood-related 311 service requests by ZIP code in Chicago"></figure>
         <figure class="map-slide" data-full="Maps/chicago-social-vulnerability-index.jpg"><img loading="lazy" src="Maps/chicago-social-vulnerability-index.jpg" alt="Social Vulnerability Index by ZIP code in Chicago"></figure>
-        <figure class="map-slide" data-full="Maps/chicago-street-flooding-hotspots.jpg"><img loading="lazy" src="Maps/chicago-street-flooding-hotspots.jpg" alt="Hot spot analysis of street flooding 311 requests in Chicago"></figure>
-        <figure class="map-slide" data-full="Maps/chicago-sewer-cleaning-hotspots.jpg"><img loading="lazy" src="Maps/chicago-sewer-cleaning-hotspots.jpg" alt="Hot spot analysis of sewer cleaning 311 requests in Chicago"></figure>
-        <figure class="map-slide" data-full="Maps/toronto-flood-risk-green-space.jpg"><img loading="lazy" src="Maps/toronto-flood-risk-green-space.jpg" alt="High flood-risk zones and green space in Toronto"></figure>
-        <figure class="map-slide" data-full="Maps/toronto-ols-residuals.jpg"><img loading="lazy" src="Maps/toronto-ols-residuals.jpg" alt="OLS regression residuals of land surface temperature and NDVI in Toronto"></figure>
-        <figure class="map-slide" data-full="Maps/toronto-mean-ndvi.jpg"><img loading="lazy" src="Maps/toronto-mean-ndvi.jpg" alt="Mean NDVI by dissemination area in Toronto"></figure>
         <figure class="map-slide" data-full="Maps/toronto-surface-temperature-hotspots.jpg"><img loading="lazy" src="Maps/toronto-surface-temperature-hotspots.jpg" alt="Hot spot analysis of land surface temperature in Toronto, GeoDa and ArcGIS Pro"></figure>
+        <figure class="map-slide" data-full="Maps/toronto-mean-ndvi.jpg"><img loading="lazy" src="Maps/toronto-mean-ndvi.jpg" alt="Mean NDVI by dissemination area in Toronto"></figure>
+        <figure class="map-slide" data-full="Maps/toronto-flood-risk-green-space.jpg"><img loading="lazy" src="Maps/toronto-flood-risk-green-space.jpg" alt="High flood-risk zones and green space in Toronto"></figure>
         <figure class="map-slide" data-full="Maps/washington-elevation-interpolation.jpg"><img loading="lazy" src="Maps/washington-elevation-interpolation.jpg" alt="Natural Neighbor interpolation of surface elevation in Northern Washington"></figure>
         <figure class="map-slide" data-full="Maps/nova-scotia-least-cost-path.jpg"><img loading="lazy" src="Maps/nova-scotia-least-cost-path.jpg" alt="Least cost path transportation route across Nova Scotia"></figure>
         <figure class="map-slide" data-full="Maps/vermont-mine-visibility.jpg"><img loading="lazy" src="Maps/vermont-mine-visibility.jpg" alt="Viewshed of a proposed mine site in Northern Vermont"></figure>
