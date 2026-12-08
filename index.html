@@ -466,6 +466,17 @@
   }
   @media(max-width:900px) and (prefers-reduced-motion:reduce){body>nav,#strip{transition:none;}}
 
+  #bg .ln{stroke-linecap:round;}
+
+  /* The train: slim black cars with a thin stripe in the line's color */
+  #train b{position:fixed;z-index:0;top:0;left:0;width:18px;height:44px;margin:-22px 0 0 -9px;box-sizing:border-box;border:2px solid #fff;border-radius:6px;background:#15181D;will-change:transform;pointer-events:none;}
+  #train b:last-child{border-radius:6px 6px 9px 9px;}
+  #train b::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tc,var(--rd));transition:background .3s;}
+  @media(max-width:900px){
+    #train b{width:13px;height:30px;margin:-15px 0 0 -6.5px;border-width:1.5px;border-radius:4px;}
+    #train b:last-child{border-radius:4px 4px 6.5px 6.5px;}
+    #train b::after{width:2px;margin-left:-1px;top:6px;bottom:6px;}
+  }
 </style>
 </head>
 <body>
@@ -477,6 +488,7 @@
 </nav>
 
 <main id="ride"><div id="bgwrap" aria-hidden="true"><svg id="bg"></svg></div><div id="stage"><div id="world">
+<div id="train" aria-hidden="true"><b></b><b></b><b></b></div>
 <header class="hero panel" id="hero" data-c="rd" data-stop="hero" data-dir="1" style="--c:var(--rd)">
   <div class="wrap hero-layout">
     <div class="hero-head">
@@ -760,7 +772,7 @@
    The content scrolls straight down. The line behind it slides gently as you go. */
 (function(){
   var root=document.documentElement, $=function(i){return document.getElementById(i);};
-  var ride=$('ride'), world=$('world'), bg=$('bg');
+  var ride=$('ride'), world=$('world'), bg=$('bg'), train=$('train'), cars=[].slice.call(train.children).reverse(), startY=0; // cars[0] leads
   var panels=[].slice.call(document.querySelectorAll('.panel')), links=[].slice.call(document.querySelectorAll('#strip a')), end=$('contact'), now='', tick=0;
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var SWAY, SPAN, TX, CAR, moves=[], top0=0, endY=0;   // SWAY: how far the map slides between sections
@@ -770,11 +782,12 @@
     var vw=ride.clientWidth, small=vw<901, r0=ride.getBoundingClientRect(), tops=[], lw;
     SWAY=still?0:small?5:28; SPAN=small?220:300; CAR=small?33:48; TX=small?17:62; top0=r0.top+scrollY;
     panels.forEach(function(p){var r=p.getBoundingClientRect();tops.push({t:r.top-r0.top,b:r.bottom-r0.top,c:p.dataset.c});});
-    moves=[]; for(var i=0;i<tops.length-1;i++)moves.push({y:(tops[i].b+tops[i+1].t)/2,d:SWAY*(i%2?-1:1)});
+    moves=[]; for(var i=0;i<tops.length-1;i++)moves.push({y:(tops[i].b+tops[i+1].t)/2,d:i?SWAY*(i%2?-1:1):0});
     endY=tops[tops.length-1].b-30;
     var out='', R=small?8:15;
     /* the line we ride, changing color at each transfer */
-    var from=tops[0].t-20, marks='';
+    var from=tops[1].t-(small?48:72), marks='';   // the line begins just above What I bring
+    startY=from;
     function seg(a,b,c){var d='';for(var y=a;y<=b;y+=8)d+=(d?'L':'M')+(TX+W(y)).toFixed(1)+' '+y;return '<path class="ln" stroke="var(--'+c+')" d="'+d+'L'+(TX+W(b)).toFixed(1)+' '+b+'"/>';}
     function stop(x,y){return '<circle class="st" cx="'+x+'" cy="'+y+'" r="'+R+'" stroke-width="'+(small?2:2.5)+'"/><circle class="st" cx="'+x+'" cy="'+y+'" r="'+R*.48+'" stroke-width="'+(small?3:4.5)+'"/>';}
     for(i=0;i<moves.length;i++){
@@ -783,7 +796,7 @@
       from=m.y;
     }
     out+=seg(from,endY,tops[tops.length-1].c);
-    tops.forEach(function(t,i){var y=i===tops.length-1?endY:t.t+(small?40:60);marks+=stop(TX+W(y),y);});
+    tops.forEach(function(t,i){if(!i)return;var y=i===tops.length-1?endY:t.t+(small?40:60);marks+=stop(TX+W(y),y);});
     bg.innerHTML=out+marks;
     update();
   }
@@ -791,12 +804,17 @@
   function update(){
     tick=0;
     var vh=innerHeight, max=root.scrollHeight-vh, p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
-    var first=(ride.clientWidth<901?$('strip').offsetTop+$('strip').offsetHeight+12:84)+CAR*2.5, last=Math.max(first,top0+endY-max), y=first+(last-first)*p, doc=scrollY-top0, here=W(doc+y);
+    var first=(ride.clientWidth<901?$('strip').offsetTop+$('strip').offsetHeight+12:84)+CAR*2.5, last=Math.max(first,top0+endY-max), y=first+(last-first)*p, doc=scrollY-top0, at=Math.max(doc+y,startY+CAR*2.5+4), here=W(at); // the train waits at the start of the line
     bg.style.transform='translate3d('+(-here).toFixed(2)+'px,0,0)';
+    var c0=at;
+    cars.forEach(function(c,n){
+      if(n){var s=(W(c0+1)-W(c0-1))/2;c0-=CAR/Math.sqrt(1+s*s);}
+      c.style.transform='translate3d('+(TX+W(c0)-here).toFixed(2)+'px,'+(c0-doc).toFixed(2)+'px,0) rotate('+(-Math.atan((W(c0+4)-W(c0-4))/8)).toFixed(4)+'rad)';
+    });
     var cur=panels[0]; panels.forEach(function(x){if(x.getBoundingClientRect().top<vh*.5)cur=x;});
     if(max-scrollY<8)cur=end;
     if(cur.id!==now){
-      now=cur.id;
+      now=cur.id; train.style.setProperty('--tc','var(--'+cur.dataset.c+')');
       links.forEach(function(l){if(l.hash==='#'+now)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current');});
     }
   }
