@@ -469,7 +469,9 @@
   #bg .ln{stroke-linecap:round;}
 
   /* The train: slim black cars with a thin stripe in the line's color */
-  #train b{position:fixed;z-index:0;top:0;left:0;width:18px;height:44px;margin:-22px 0 0 -9px;box-sizing:border-box;border:2px solid #fff;border-radius:6px;background:#15181D;will-change:transform;pointer-events:none;}
+  #rail{position:absolute;z-index:0;left:0;width:0;pointer-events:none;}
+  #train{position:sticky;width:0;}
+  #train b{position:absolute;top:0;left:0;width:18px;height:44px;margin:-22px 0 0 -9px;box-sizing:border-box;border:2px solid #fff;border-radius:6px;background:#15181D;will-change:transform;pointer-events:none;}
   #train b:last-child{border-radius:6px 6px 9px 9px;}
   #train b::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tc,var(--rd));transition:background .3s;}
   @media(max-width:900px){
@@ -488,7 +490,7 @@
 </nav>
 
 <main id="ride"><div id="bgwrap" aria-hidden="true"><svg id="bg"></svg></div><div id="stage"><div id="world">
-<div id="train" aria-hidden="true"><b></b><b></b><b></b></div>
+<div id="rail" aria-hidden="true"><div id="train"><b></b><b></b><b></b></div></div>
 <header class="hero panel" id="hero" data-c="rd" data-stop="hero" data-dir="1" style="--c:var(--rd)">
   <div class="wrap hero-layout">
     <div class="hero-head">
@@ -772,7 +774,7 @@
    The content scrolls straight down. The line behind it slides gently as you go. */
 (function(){
   var root=document.documentElement, $=function(i){return document.getElementById(i);};
-  var ride=$('ride'), world=$('world'), bg=$('bg'), train=$('train'), cars=[].slice.call(train.children).reverse(), startY=0; // cars[0] leads
+  var ride=$('ride'), world=$('world'), bg=$('bg'), rail=$('rail'), train=$('train'), cars=[].slice.call(train.children).reverse(), startY=0, CARH=44, LEN=0, VH=innerHeight, VW=innerWidth, lastTop=null; // cars[0] leads
   var panels=[].slice.call(document.querySelectorAll('.panel')), links=[].slice.call(document.querySelectorAll('#strip a')), end=$('contact'), now='', tick=0;
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var SWAY, SPAN, TX, CAR, moves=[], top0=0, endY=0;   // SWAY: how far the map slides between sections
@@ -798,18 +800,23 @@
     out+=seg(from,endY,tops[tops.length-1].c);
     tops.forEach(function(t,i){if(!i)return;var y=i===tops.length-1?endY:t.t+(small?40:60);marks+=stop(TX+W(y),y);});
     bg.innerHTML=out+marks;
+    /* The train lives on the page and the browser itself holds it on screen (position:sticky), so it cannot lag behind scrolling */
+    CARH=small?30:44; LEN=CAR*2+CARH; lastTop=null;
+    rail.style.top=startY+4+'px'; rail.style.height=endY+CARH/2-startY-4+'px'; train.style.height=LEN+'px';
     update();
   }
 
   function update(){
     tick=0;
-    var vh=innerHeight, max=root.scrollHeight-vh, p=max>0?Math.max(0,Math.min(1,scrollY/max)):0;
-    var first=(ride.clientWidth<901?$('strip').offsetTop+$('strip').offsetHeight+12:84)+CAR*2.5, last=Math.max(first,top0+endY-max), y=first+(last-first)*p, doc=scrollY-top0, at=Math.max(doc+y,startY+CAR*2.5+4), here=W(at); // the train waits at the start of the line
+    var vh=VH, max=root.scrollHeight-vh, p=max>0?Math.max(0,Math.min(1,scrollY/max)):0, small=VW<901;
+    /* where on screen the train rides: near the top at first, easing lower toward Contact */
+    var t0=small?$('strip').offsetTop+$('strip').offsetHeight+12:84, t1=Math.max(t0,top0+endY+CARH/2-LEN-max), top=Math.round(t0+(t1-t0)*p);
+    if(top!==lastTop){train.style.top=top+'px';lastTop=top;}
+    var boxTop=startY+4, gTop=Math.max(boxTop,Math.min(scrollY-top0+top,endY+CARH/2-LEN)), lead=gTop+LEN-CARH/2, here=W(lead);
     bg.style.transform='translate3d('+(-here).toFixed(2)+'px,0,0)';
-    var c0=at;
     cars.forEach(function(c,n){
-      if(n){var s=(W(c0+1)-W(c0-1))/2;c0-=CAR/Math.sqrt(1+s*s);}
-      c.style.transform='translate3d('+(TX+W(c0)-here).toFixed(2)+'px,'+(c0-doc).toFixed(2)+'px,0) rotate('+(-Math.atan((W(c0+4)-W(c0-4))/8)).toFixed(4)+'rad)';
+      var y=lead-n*CAR;
+      c.style.transform='translate3d('+(TX+W(y)-here).toFixed(2)+'px,'+(LEN-CARH/2-n*CAR)+'px,0) rotate('+(-Math.atan((W(y+4)-W(y-4))/8)).toFixed(4)+'rad)';
     });
     var cur=panels[0]; panels.forEach(function(x){if(x.getBoundingClientRect().top<vh*.5)cur=x;});
     if(max-scrollY<8)cur=end;
@@ -830,7 +837,10 @@
   addEventListener('scroll',bar,{passive:true}); addEventListener('resize',bar);
   $('strip').addEventListener('focusin',function(e){if(e.target.matches(':focus-visible'))root.classList.remove('bar-away');});
   function kick(){if(!tick)tick=requestAnimationFrame(update);}
-  addEventListener('scroll',kick,{passive:true}); addEventListener('resize',layout);
+  addEventListener('scroll',kick,{passive:true}); addEventListener('resize',function(){
+    if(innerWidth===VW&&VW<901)return; // Safari's bars sliding in and out is not a real resize
+    VW=innerWidth; VH=innerHeight; layout();
+  });
   var ro=new ResizeObserver(layout); ro.observe(world); layout();
 
   /* ---- Pop-ups: the Landmarks flipbooks and the story behind the map ---- */
